@@ -2,7 +2,10 @@ import axios from "axios";
 
 // Never expose secret keys in frontend code (Section 8) -- this is the
 // only piece of "configuration" the client needs, and it is just a URL.
-export const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+// Falls back to a relative "/api" path so that when the frontend is
+// served from the same origin as the backend (single-service deploy),
+// it just works with zero configuration.
+export const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
 export const api = axios.create({
   baseURL: API_BASE,

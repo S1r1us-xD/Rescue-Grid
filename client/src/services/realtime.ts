@@ -1,6 +1,9 @@
 import { io, Socket } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:4000";
+// Falls back to the current page's own origin so that when the frontend
+// is served from the same host as the backend (single-service deploy),
+// the socket just connects to wherever the app itself was loaded from.
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || window.location.origin;
 
 let socket: Socket | null = null;
 
