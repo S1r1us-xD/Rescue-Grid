@@ -17,17 +17,19 @@ export function createApp() {
   const app = express();
 
   // Security headers (Section 52). CSP is intentionally permissive
-  // toward the map tile provider and self-hosted Socket.IO connection;
-  // see SECURITY.md for the exact allowances and why each is needed.
+  // toward the map tile provider, Google Fonts, and the self-hosted
+  // Socket.IO connection; see SECURITY.md for the exact allowances and
+  // why each is needed.
   app.use(
     helmet({
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
           imgSrc: ["'self'", "data:", "https://*.tile.openstreetmap.org", "https://unpkg.com"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          fontSrc: ["'self'", "https://fonts.gstatic.com"],
           scriptSrc: ["'self'"],
-          connectSrc: ["'self'", config.frontendUrl, "ws:", "wss:"],
+          connectSrc: ["'self'", config.frontendUrl, "https://*.tile.openstreetmap.org", "ws:", "wss:"],
           frameAncestors: ["'none'"],
         },
       },
