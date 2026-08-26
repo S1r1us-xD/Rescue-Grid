@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import path from "path";
 import { config } from "./config";
 import { generalApiLimiter } from "./middleware/rateLimit";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
@@ -55,6 +56,15 @@ export function createApp() {
   app.use("/api/requests", requestRoutes);
   app.use("/api/coordinator", coordinatorRoutes);
   app.use("/api/security", securityRoutes);
+
+  // Serve the built frontend (single-service deploy: Express serves both
+  // the API and the static React build from one origin, so only one
+  // platform/URL is needed in production).
+  const clientDistPath = path.join(__dirname, "..", "..", "client", "dist");
+  app.use(express.static(clientDistPath));
+  app.get(/^(?!\/api|\/socket\.io).*/, (_req, res) => {
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
 
   app.use(notFoundHandler);
   app.use(errorHandler);
